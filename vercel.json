@@ -1,12 +1,20 @@
 {
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/app.html"
-    },
-    {
       "source": "/dashboard",
       "destination": "/dashboard.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/app.html",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "/app.html",
+      "permanent": false
     }
   ]
 }

@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/app.html"
+    },
+    {
       "source": "/dashboard",
       "destination": "/dashboard.html"
     }

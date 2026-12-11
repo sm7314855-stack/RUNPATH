@@ -25,9 +25,9 @@ async function recommend(coordinates,round,targetMeters,seed){
   const duplicate=found.findIndex(x=>similar(x.fp,fp));if(duplicate<0)found.push(item);else if(round?Math.abs(item.differenceMeters)<Math.abs(found[duplicate].differenceMeters):item.distanceMeters<found[duplicate].distanceMeters)found[duplicate]=item;
   }}catch{lastStatus=502}
  }
- const base={coordinates,instructions:false};const loop=(length,i)=>call({...base,options:{round_trip:{length:Math.round(length),points:5,seed:(seed+i*7919-1)%1000000+1}}});
- if(round){await Promise.all([loop(targetMeters*.8,0),loop(targetMeters*.65,1),loop(targetMeters,2)]);
- if(lastStatus!==429&&(found.length<3||found.some(x=>Math.abs(x.differenceMeters)>targetMeters*.15))){const best=found.slice().sort((a,b)=>Math.abs(a.differenceMeters)-Math.abs(b.differenceMeters))[0];const calibrated=best?Math.max(targetMeters*.4,Math.min(targetMeters,targetMeters*targetMeters/best.distanceMeters*.8)):targetMeters*.75;await Promise.all([loop(calibrated,3),loop(calibrated*.9,4)])}}
+ const base={coordinates,instructions:false};const short=round&&targetMeters===1000;const loop=(length,i)=>call({...base,options:{round_trip:{length:Math.round(length),points:short?(i%2===0?2:3):5,seed:(seed+i*7919-1)%1000000+1}}});
+ if(round){await Promise.all(short?[loop(800,0),loop(1000,1),loop(1200,2)]:[loop(targetMeters*.8,0),loop(targetMeters*.65,1),loop(targetMeters,2)]);
+ if(lastStatus!==429&&(found.length<3||found.some(x=>Math.abs(x.differenceMeters)>targetMeters*.15))){const best=found.slice().sort((a,b)=>Math.abs(a.differenceMeters)-Math.abs(b.differenceMeters))[0];const calibrated=best?Math.max(targetMeters*.4,Math.min(targetMeters*(short?1.5:1),targetMeters*targetMeters/best.distanceMeters*(short?1:.8))):targetMeters*.75;await Promise.all([loop(calibrated,3),loop(calibrated*.9,4)])}}
  else{await call({...base,alternative_routes:{target_count:3,weight_factor:1.6,share_factor:.6}});if(found.length<3&&lastStatus!==429)await call({...base,alternative_routes:{target_count:3,weight_factor:2,share_factor:.8}});if(!found.length&&lastStatus!==429)await call(base)}
  found.sort((a,b)=>round?Math.abs(a.differenceMeters)-Math.abs(b.differenceMeters):a.distanceMeters-b.distanceMeters);
  return {routes:found.slice(0,3).map(({fp,...x})=>x),attempted,lastStatus};
